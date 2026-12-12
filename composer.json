@@ -1,0 +1,57 @@
+{
+    "name": "clesson-de/silverstripe-menues",
+    "description": "Manage any number of nested, sortable navigation menus in the CMS and render them anywhere via a global template variable.",
+    "type": "silverstripe-vendormodule",
+    "keywords": [
+        "silverstripe",
+        "cms",
+        "menu",
+        "navigation",
+        "linkfield"
+    ],
+    "authors": [
+        {
+            "name": "Kai Feldmaier",
+            "email": "kai.feldmaier@clesson.de",
+            "homepage": "https://clesson.de"
+        }
+    ],
+    "homepage": "https://github.com/clesson-de/silverstripe-menues",
+    "support": {
+        "issues": "https://github.com/clesson-de/silverstripe-menues/issues",
+        "source": "https://github.com/clesson-de/silverstripe-menues"
+    },
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": "^8.3",
+        "silverstripe/framework": "^6",
+        "silverstripe/cms": "^6",
+        "silverstripe/admin": "^3",
+        "silverstripe/assets": "^3",
+        "silverstripe/asset-admin": "^3",
+        "silverstripe/linkfield": "^5",
+        "symbiote/silverstripe-gridfieldextensions": "^5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Clesson\\Silverstripe\\Menues\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Clesson\\Silverstripe\\Menues\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "silverstripe/recipe-plugin": true,
+            "silverstripe/vendor-plugin": true
+        }
+    },
+    "prefer-stable": true,
+    "minimum-stability": "dev"
+}

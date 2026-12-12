@@ -1,0 +1,33 @@
+SilverStripe\LinkField\Models\ExternalLink:
+  about:
+    ExternalUrl: 'https://example.com/about'
+  docs:
+    ExternalUrl: 'https://example.com/docs'
+    OpenInNew: true
+
+Clesson\Silverstripe\Menues\Models\Menu:
+  main:
+    Title: 'Main menu'
+    UKey: 'main-menu'
+
+Clesson\Silverstripe\Menues\Models\MenuItem:
+  about:
+    Title: 'About us'
+    AltTitle: 'Learn more about us'
+    ExtraCssClass: 'is-about   highlight'
+    Sort: 1
+    Menu: =>Clesson\Silverstripe\Menues\Models\Menu.main
+    Link: =>SilverStripe\LinkField\Models\ExternalLink.about
+  services:
+    Title: 'Services'
+    Sort: 2
+    Menu: =>Clesson\Silverstripe\Menues\Models\Menu.main
+  docs:
+    Title: 'Docs & Help'
+    Sort: 1
+    Parent: =>Clesson\Silverstripe\Menues\Models\MenuItem.services
+    Link: =>SilverStripe\LinkField\Models\ExternalLink.docs
+  deep:
+    Title: 'Deep item'
+    Sort: 1
+    Parent: =>Clesson\Silverstripe\Menues\Models\MenuItem.docs

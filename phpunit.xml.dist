@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Run from the root of a Silverstripe 6 project that requires this module:
+    vendor/bin/phpunit vendor/clesson-de/silverstripe-menues/tests
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="../../silverstripe/framework/tests/bootstrap.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="silverstripe-menues">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

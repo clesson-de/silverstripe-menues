@@ -1,0 +1,36 @@
+en:
+  Clesson\Silverstripe\Menues\Admins\MenuAdmin:
+    MENUTITLE: 'Menus'
+  Clesson\Silverstripe\Menues\Models\Menu:
+    SINGULARNAME: 'Menu'
+    PLURALNAME: 'Menus'
+    PLURALS:
+      one: 'A menu'
+      other: '{count} menus'
+    db_Title: 'Name'
+    db_UKey: 'Unique key (UKey)'
+    has_many_Items: 'Menu items'
+    ITEMS_COUNT: 'Top level items'
+    UKEY_DESCRIPTION: 'Unique key used in templates, e.g. <code>$NavigationMenu(''{ukey}'')</code>. Allowed: letters, digits, "-" and "_". Generated from the name if left empty.'
+    SAVE_FIRST: 'Save the menu first to add menu items.'
+    TITLE_REQUIRED: 'Please enter a name.'
+    UKEY_INVALID: 'The key may only contain letters, digits, "-" and "_" and must start with a letter or digit.'
+    UKEY_NOT_UNIQUE: 'The key "{ukey}" is already used by another menu.'
+  Clesson\Silverstripe\Menues\Models\MenuItem:
+    SINGULARNAME: 'Menu item'
+    PLURALNAME: 'Menu items'
+    PLURALS:
+      one: 'A menu item'
+      other: '{count} menu items'
+    db_Title: 'Title'
+    db_AltTitle: 'Alt title'
+    db_ExtraCssClass: 'Extra CSS class'
+    has_one_Link: 'Link'
+    has_one_Image: 'Image'
+    has_many_Children: 'Sub items'
+    CHILDREN_COUNT: 'Sub items'
+    ALT_TITLE_DESCRIPTION: 'Rendered as title attribute of the link (shown as tooltip).'
+    EXTRA_CSS_CLASS_DESCRIPTION: 'Optional, one or more CSS classes separated by spaces.'
+    SAVE_FIRST: 'Save this item first to add sub items.'
+    TITLE_REQUIRED: 'Please enter a title.'
+    PARENT_LOOP: 'A menu item cannot be nested inside itself.'

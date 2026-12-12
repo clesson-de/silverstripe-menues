@@ -1,0 +1,10 @@
+---
+Name: clesson-menues
+---
+# Defaults live in the classes as private statics, e.g.:
+#
+# Clesson\Silverstripe\Menues\View\MenuTemplateProvider:
+#   template_global_name: 'NavigationMenu'
+#
+# Clesson\Silverstripe\Menues\Models\MenuItem:
+#   upload_folder: 'Menus'
