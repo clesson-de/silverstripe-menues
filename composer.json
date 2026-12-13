@@ -35,6 +35,9 @@
     "require-dev": {
         "phpunit/phpunit": "^11.3"
     },
+    "suggest": {
+        "tractorcow/silverstripe-fluent": "Multilingual menus (^8)"
+    },
     "autoload": {
         "psr-4": {
             "Clesson\\Silverstripe\\Menues\\": "src/"

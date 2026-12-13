@@ -7,6 +7,7 @@ namespace Clesson\Silverstripe\Menues\View;
 use Clesson\Silverstripe\Menues\Models\Menu;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Resettable;
+use SilverStripe\i18n\i18n;
 use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\View\TemplateGlobalProvider;
@@ -17,6 +18,7 @@ use SilverStripe\View\TemplateGlobalProvider;
  *   $NavigationMenu('footer-menu')               renders with the default template
  *   $NavigationMenu('footer-menu', 'FlatMenu')   renders with a custom template
  *   <% with $NavigationMenuData('footer-menu') %> ... <% end_with %>
+ *   $NavigationMenuBreadcrumbs('main-menu')      breadcrumbs of the current page along a menu
  *
  * The variable names are configurable, see $template_global_name.
  * Note: "$Menu" cannot be used as name, ContentController::getMenu($level)
@@ -51,6 +53,10 @@ class MenuTemplateProvider implements TemplateGlobalProvider, Resettable
             $name . 'Data' => [
                 'method' => 'getMenu',
             ],
+            $name . 'Breadcrumbs' => [
+                'method' => 'renderBreadcrumbs',
+                'casting' => 'HTMLFragment',
+            ],
         ];
     }
 
@@ -69,15 +75,44 @@ class MenuTemplateProvider implements TemplateGlobalProvider, Resettable
     }
 
     /**
+     * Render the breadcrumbs of the current page along the menu with the
+     * given UKey. Empty if the menu does not exist or does not contain the
+     * current page (or one of its parents).
+     */
+    public static function renderBreadcrumbs(string $ukey = '', ?string $template = null): string
+    {
+        $menu = static::getMenu($ukey);
+        if (!$menu || !$menu->Breadcrumbs()->exists()) {
+            return '';
+        }
+        return (string) $menu->renderBreadcrumbs($template)->getValue();
+    }
+
+    /**
      * The menu with the given UKey or null.
      */
     public static function getMenu(string $ukey = ''): ?Menu
     {
-        $key = Versioned::get_reading_mode() . '|' . $ukey;
+        $key = Versioned::get_reading_mode() . '|' . static::currentLocale() . '|' . $ukey;
         if (!array_key_exists($key, self::$menus)) {
             self::$menus[$key] = Menu::getByUKey($ukey);
         }
         return self::$menus[$key];
+    }
+
+    /**
+     * The locale the menu is rendered in (Fluent if installed, i18n otherwise).
+     */
+    public static function currentLocale(): string
+    {
+        $fluentState = 'TractorCow\\Fluent\\State\\FluentState';
+        if (class_exists($fluentState)) {
+            $locale = $fluentState::singleton()->getLocale();
+            if ($locale) {
+                return (string) $locale;
+            }
+        }
+        return i18n::get_locale();
     }
 
     public static function reset(): void

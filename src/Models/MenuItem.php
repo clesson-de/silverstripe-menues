@@ -11,23 +11,22 @@ use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\Forms\GridField\GridField;
-use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
-use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\LinkField\Form\LinkField;
 use SilverStripe\LinkField\Models\Link;
 use SilverStripe\LinkField\Models\SiteTreeLink;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\HasManyList;
+use SilverStripe\ORM\DB;
+use SilverStripe\ORM\Hierarchy\Hierarchy;
 use SilverStripe\Versioned\Versioned;
-use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
 
 /**
  * A single entry of a navigation {@link Menu}.
  *
- * Top level items belong to a menu (MenuID), nested items belong to their
- * parent item (ParentID). Items are sortable on every level.
+ * Every item belongs to a menu (MenuID). Nesting is provided by the
+ * {@link Hierarchy} extension (ParentID, Children()), top level items have
+ * ParentID 0. Items are sortable on every level and can be moved between
+ * levels in the CMS tree (GridFieldNestedForm).
  *
  * The link target is stored in a {@link Link} of silverstripe/linkfield, so
  * every link type (page, URL, file, email, phone, custom types) is supported.
@@ -44,8 +43,8 @@ use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
  * @method MenuItem Parent()
  * @method Link Link()
  * @method Image Image()
- * @method HasManyList<MenuItem> Children()
  * @mixin Versioned
+ * @mixin Hierarchy
  *
  * @package Clesson\Silverstripe\Menues
  * @subpackage Models
@@ -67,39 +66,34 @@ class MenuItem extends DataObject
 
     private static array $has_one = [
         'Menu' => Menu::class,
-        'Parent' => MenuItem::class,
+        // "Parent" is added by the Hierarchy extension
         'Link' => Link::class,
         'Image' => Image::class,
     ];
 
-    private static array $has_many = [
-        'Children' => MenuItem::class . '.Parent',
-    ];
-
     private static array $owns = [
-        'Children',
         'Link',
         'Image',
     ];
 
+    // Nested items are deleted in onBeforeDelete(), see there.
     private static array $cascade_deletes = [
-        'Children',
         'Link',
     ];
 
     private static array $cascade_duplicates = [
-        'Children',
         'Link',
     ];
 
     private static array $extensions = [
+        Hierarchy::class,
         Versioned::class,
     ];
 
     private static string $default_sort = 'Sort ASC';
 
     private static array $summary_fields = [
-        'Image.CMSThumbnail',
+        'ImageThumbnail',
         'Title',
         'LinkSummary',
         'Children.Count',
@@ -110,6 +104,7 @@ class MenuItem extends DataObject
         'LinkingMode' => 'Varchar',
         'LinkSummary' => 'Varchar',
         'ExtraClasses' => 'Varchar',
+        'ImageThumbnail' => 'HTMLFragment',
     ];
 
     /**
@@ -140,7 +135,7 @@ class MenuItem extends DataObject
         $labels['Link'] = _t(__CLASS__ . '.has_one_Link', 'Link');
         $labels['Image'] = _t(__CLASS__ . '.has_one_Image', 'Image');
         $labels['Children'] = _t(__CLASS__ . '.has_many_Children', 'Sub items');
-        $labels['Image.CMSThumbnail'] = $labels['Image'];
+        $labels['ImageThumbnail'] = $labels['Image'];
         $labels['LinkSummary'] = $labels['Link'];
         $labels['Children.Count'] = _t(__CLASS__ . '.CHILDREN_COUNT', 'Sub items');
         return $labels;
@@ -168,32 +163,17 @@ class MenuItem extends DataObject
                 'Optional, one or more CSS classes separated by spaces.'
             ));
 
-            $fields->insertAfter('AltTitle', LinkField::create('Link', $this->fieldLabel('Link')));
+            // The visible text is the item's Title, so the link text of the link modal is not needed.
+            $fields->insertAfter(
+                'AltTitle',
+                LinkField::create('Link', $this->fieldLabel('Link'))->setExcludeLinkTextField(true)
+            );
 
             $upload = UploadField::create('Image', $this->fieldLabel('Image'))
                 ->setFolderName((string) static::config()->get('upload_folder'))
                 ->setAllowedExtensions((array) static::config()->get('allowed_image_extensions'))
                 ->setAllowedMaxFileNumber(1);
             $fields->insertAfter('Link', $upload);
-
-            if (!$this->isInDB()) {
-                $fields->addFieldToTab('Root.Main', LiteralField::create(
-                    'ChildrenNotice',
-                    '<p class="alert alert-info">'
-                    . _t(__CLASS__ . '.SAVE_FIRST', 'Save this item first to add sub items.')
-                    . '</p>'
-                ));
-                return;
-            }
-
-            $config = GridFieldConfig_RecordEditor::create(50);
-            $config->addComponent(GridFieldOrderableRows::create('Sort'));
-            $fields->addFieldToTab('Root.Main', GridField::create(
-                'Children',
-                $this->fieldLabel('Children'),
-                $this->Children(),
-                $config
-            ));
         });
 
         return parent::getCMSFields();
@@ -207,11 +187,9 @@ class MenuItem extends DataObject
             $result->addFieldError('Title', _t(__CLASS__ . '.TITLE_REQUIRED', 'Please enter a title.'));
         }
 
-        if ($this->ParentID && $this->isInDB() && $this->isAncestorOrSelf((int) $this->ParentID)) {
-            $result->addFieldError('ParentID', _t(
-                __CLASS__ . '.PARENT_LOOP',
-                'A menu item cannot be nested inside itself.'
-            ));
+        // Loops (an item nested inside itself) are rejected by Hierarchy::updateValidate().
+        if (!$this->MenuID && !$this->ParentID) {
+            $result->addError(_t(__CLASS__ . '.MENU_REQUIRED', 'A menu item must belong to a menu.'));
         }
 
         return $result;
@@ -219,14 +197,18 @@ class MenuItem extends DataObject
 
     protected function onBeforeWrite(): void
     {
-        // A nested item belongs to its parent only, never to a menu directly.
+        // Nested items always belong to the menu of their parent.
         if ($this->ParentID) {
-            $this->MenuID = 0;
+            $parent = MenuItem::get()->byID($this->ParentID);
+            if ($parent) {
+                $this->MenuID = (int) $parent->MenuID;
+            }
         }
         if (!$this->Sort) {
-            $siblings = MenuItem::get()->filter($this->ParentID
-                ? ['ParentID' => $this->ParentID]
-                : ['MenuID' => $this->MenuID, 'ParentID' => 0]);
+            $siblings = MenuItem::get()->filter([
+                'MenuID' => (int) $this->MenuID,
+                'ParentID' => (int) $this->ParentID,
+            ]);
             $this->Sort = (int) $siblings->max('Sort') + 1;
         }
         $this->ExtraCssClass = trim((string) preg_replace('/\s+/', ' ', (string) $this->ExtraCssClass));
@@ -234,16 +216,81 @@ class MenuItem extends DataObject
     }
 
     /**
+     * Migration from 1.0.0: nested items had no MenuID. Inherit it from the
+     * parent item, level by level, in the draft and the live table.
+     */
+    public function requireDefaultRecords(): void
+    {
+        parent::requireDefaultRecords();
+
+        $baseTable = static::getSchema()->tableName(static::class);
+        $updated = 0;
+        foreach ([$baseTable, $baseTable . '_Live'] as $table) {
+            if (!DB::get_schema()->hasTable($table)) {
+                continue;
+            }
+            for ($level = 0; $level < 100; $level++) {
+                // Fetch first, MySQL cannot update a table using a subquery on itself.
+                $pairs = DB::query(
+                    "SELECT \"child\".\"ID\", \"parent\".\"MenuID\""
+                    . " FROM \"$table\" AS \"child\""
+                    . " INNER JOIN \"$table\" AS \"parent\" ON \"parent\".\"ID\" = \"child\".\"ParentID\""
+                    . " WHERE \"child\".\"ParentID\" > 0 AND \"child\".\"MenuID\" = 0 AND \"parent\".\"MenuID\" > 0"
+                )->map();
+                if (!$pairs) {
+                    break;
+                }
+                foreach ($pairs as $id => $menuID) {
+                    DB::prepared_query(
+                        "UPDATE \"$table\" SET \"MenuID\" = ? WHERE \"ID\" = ?",
+                        [(int) $menuID, (int) $id]
+                    );
+                    $updated++;
+                }
+            }
+        }
+        if ($updated) {
+            DB::alteration_message("Assigned the menu to $updated nested menu item(s)", 'changed');
+        }
+    }
+
+    /**
+     * Keep the MenuID of nested items in sync when an item is moved to
+     * another menu.
+     */
+    protected function onAfterWrite(): void
+    {
+        parent::onAfterWrite();
+        if ($this->isChanged('MenuID', DataObject::CHANGE_VALUE)) {
+            foreach ($this->stageChildren(true) as $child) {
+                if ((int) $child->MenuID !== (int) $this->MenuID) {
+                    $child->MenuID = $this->MenuID;
+                    $child->write();
+                }
+            }
+        }
+    }
+
+    /**
+     * Deleting an item deletes its nested items in the same stage, so no
+     * orphans are left behind (this also covers archiving with Versioned).
+     */
+    protected function onBeforeDelete(): void
+    {
+        parent::onBeforeDelete();
+        if ($this->ID) {
+            foreach ($this->stageChildren(true) as $child) {
+                $child->delete();
+            }
+        }
+    }
+
+    /**
      * The menu this item belongs to, regardless of its depth.
      */
     public function getRootMenu(): ?Menu
     {
-        $item = $this;
-        $guard = 0;
-        while ($item && $item->ParentID && $guard++ < 100) {
-            $item = $item->Parent();
-        }
-        $menu = $item?->MenuID ? $item->Menu() : null;
+        $menu = $this->MenuID ? $this->Menu() : null;
         return $menu && $menu->exists() ? $menu : null;
     }
 
@@ -355,8 +402,25 @@ class MenuItem extends DataObject
         if (!$link) {
             return '';
         }
+        $page = $this->getLinkedPage();
+        if ($page) {
+            return (string) ($page->MenuTitle ?: $page->Title);
+        }
         $description = $link->getDescription();
         return $description !== '' ? $description : $link->getURL();
+    }
+
+    /**
+     * Small preview for the CMS GridField, empty if there is no image.
+     */
+    public function getImageThumbnail(): ?string
+    {
+        $image = $this->ImageID ? $this->Image() : null;
+        if (!$image || !$image->exists()) {
+            return null;
+        }
+        $thumbnail = $image->CMSThumbnail();
+        return $thumbnail ? (string) $thumbnail->forTemplate() : null;
     }
 
     /**
@@ -396,7 +460,7 @@ class MenuItem extends DataObject
     /**
      * The page currently being rendered, if any.
      */
-    protected static function currentPage(): ?SiteTree
+    public static function currentPage(): ?SiteTree
     {
         $current = Director::get_current_page();
         if ($current instanceof ContentController) {
@@ -431,23 +495,6 @@ class MenuItem extends DataObject
             if ($child->isSection()) {
                 return true;
             }
-        }
-        return false;
-    }
-
-    /**
-     * Whether the given item ID is this item or one of its descendants
-     * (which would create a loop if used as parent).
-     */
-    private function isAncestorOrSelf(int $parentID): bool
-    {
-        $item = MenuItem::get()->byID($parentID);
-        $guard = 0;
-        while ($item && $guard++ < 100) {
-            if ((int) $item->ID === (int) $this->ID) {
-                return true;
-            }
-            $item = $item->ParentID ? MenuItem::get()->byID($item->ParentID) : null;
         }
         return false;
     }

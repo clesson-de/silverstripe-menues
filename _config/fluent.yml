@@ -1,0 +1,29 @@
+---
+Name: clesson-menues-fluent
+After:
+  - '#clesson-menues'
+Only:
+  moduleexists: 'tractorcow/silverstripe-fluent'
+---
+# Only active when tractorcow/silverstripe-fluent is installed.
+#
+# The item tree (nesting, sort order, link targets, images) is shared by all
+# locales, texts are translated per locale. An item is shown in a locale when
+# it is localised (and published) in that locale or in one of its fallback
+# locales (Fluent's default "frontend_publish_required: fallback").
+#
+# Menus are always available, only their name is translated.
+Clesson\Silverstripe\Menues\Models\Menu:
+  extensions:
+    fluentversioned: TractorCow\Fluent\Extension\FluentVersionedExtension
+  translate:
+    - Title
+  frontend_publish_required: 'any'
+  cms_localisation_required: 'any'
+
+Clesson\Silverstripe\Menues\Models\MenuItem:
+  extensions:
+    fluentversioned: TractorCow\Fluent\Extension\FluentVersionedExtension
+  translate:
+    - Title
+    - AltTitle
