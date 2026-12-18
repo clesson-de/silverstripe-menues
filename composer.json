@@ -9,6 +9,8 @@
         "navigation",
         "linkfield"
     ],
+    "homepage": "https://github.com/clesson-de/silverstripe-menues",
+    "license": "BSD-3-Clause",
     "authors": [
         {
             "name": "Kai Feldmaier",
@@ -16,12 +18,10 @@
             "homepage": "https://clesson.de"
         }
     ],
-    "homepage": "https://github.com/clesson-de/silverstripe-menues",
     "support": {
         "issues": "https://github.com/clesson-de/silverstripe-menues/issues",
         "source": "https://github.com/clesson-de/silverstripe-menues"
     },
-    "license": "BSD-3-Clause",
     "require": {
         "php": "^8.3",
         "silverstripe/framework": "^6",
@@ -55,6 +55,6 @@
             "silverstripe/vendor-plugin": true
         }
     },
-    "prefer-stable": true,
-    "minimum-stability": "dev"
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
