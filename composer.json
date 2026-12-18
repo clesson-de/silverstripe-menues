@@ -1,6 +1,6 @@
 {
     "name": "clesson-de/silverstripe-menues",
-    "description": "Manage any number of nested, sortable navigation menus in the CMS and render them anywhere via a global template variable.",
+    "description": "Manage any number of nested, sortable navigation menus in Silverstripe CMS and render them anywhere via a global template variable.",
     "type": "silverstripe-vendormodule",
     "keywords": [
         "silverstripe",
@@ -30,10 +30,13 @@
         "silverstripe/assets": "^3",
         "silverstripe/asset-admin": "^3",
         "silverstripe/linkfield": "^5",
+        "silverstripe/versioned": "^3",
         "symbiote/silverstripe-gridfieldextensions": "^5"
     },
     "require-dev": {
-        "phpunit/phpunit": "^11.3"
+        "phpunit/phpunit": "^11.3",
+        "silverstripe/sqlite3": "^4",
+        "tractorcow/silverstripe-fluent": "^8"
     },
     "suggest": {
         "tractorcow/silverstripe-fluent": "Multilingual menus (^8)"

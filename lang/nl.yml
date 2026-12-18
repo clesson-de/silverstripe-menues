@@ -1,0 +1,35 @@
+nl:
+  Clesson\Silverstripe\Menues\Admins\MenuAdmin:
+    MENUTITLE: 'Menu’s'
+  Clesson\Silverstripe\Menues\Models\Menu:
+    SINGULARNAME: 'Menu'
+    PLURALNAME: 'Menu’s'
+    PLURALS:
+      one: 'Een menu'
+      other: '{count} menu’s'
+    TITLE: 'Naam'
+    UKEY: 'Unieke sleutel (UKey)'
+    ITEMS: 'Menu-items'
+    UKEY_DESCRIPTION: 'Unieke sleutel voor gebruik in templates, bijv. <code>$NavigationMenu(''{ukey}'')</code>. Toegestaan: letters, cijfers, "-" en "_". Wordt op basis van de naam gegenereerd als het veld leeg is.'
+    SAVE_FIRST: 'Sla het menu eerst op om menu-items toe te voegen.'
+    TITLE_REQUIRED: 'Voer een naam in.'
+    UKEY_INVALID: 'De sleutel mag alleen letters, cijfers, "-" en "_" bevatten en moet met een letter of cijfer beginnen.'
+    UKEY_NOT_UNIQUE: 'De sleutel "{ukey}" wordt al door een ander menu gebruikt.'
+    BREADCRUMBS: 'Kruimelpad'
+  Clesson\Silverstripe\Menues\Models\MenuItem:
+    SINGULARNAME: 'Menu-item'
+    PLURALNAME: 'Menu-items'
+    PLURALS:
+      one: 'Een menu-item'
+      other: '{count} menu-items'
+    TITLE: 'Titel'
+    ALT_TITLE: 'Alternatieve titel'
+    EXTRA_CSS_CLASS: 'Extra CSS-klasse'
+    LINK: 'Link'
+    IMAGE: 'Afbeelding'
+    CHILDREN_COUNT: 'Subitems'
+    ALT_TITLE_DESCRIPTION: 'Wordt gebruikt als title-attribuut van de link (weergegeven als tooltip).'
+    EXTRA_CSS_CLASS_DESCRIPTION: 'Optioneel, een of meer CSS-klassen gescheiden door spaties.'
+    TITLE_REQUIRED: 'Voer een titel in.'
+    MENU_REQUIRED: 'Een menu-item moet bij een menu horen.'
+    CHILDREN: 'Subitems'

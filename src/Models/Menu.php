@@ -146,6 +146,9 @@ class Menu extends DataObject
         return $menu;
     }
 
+    /**
+     * Translated labels for the fields, the item tree and the item count column.
+     */
     public function fieldLabels($includerelations = true): array
     {
         $labels = parent::fieldLabels($includerelations);
@@ -156,6 +159,9 @@ class Menu extends DataObject
         return $labels;
     }
 
+    /**
+     * Edit form with the menu fields and, once the menu is saved, the sortable item tree.
+     */
     public function getCMSFields(): FieldList
     {
         $this->beforeUpdateCMSFields(function (FieldList $fields): void {
@@ -204,6 +210,9 @@ class Menu extends DataObject
         return parent::getCMSFields();
     }
 
+    /**
+     * Requires a name and a UKey that is well-formed and not used by another menu.
+     */
     public function validate(): ValidationResult
     {
         $result = parent::validate();
@@ -242,6 +251,9 @@ class Menu extends DataObject
         return $this->AllItems()->filter('ParentID', 0);
     }
 
+    /**
+     * Generates the UKey from the name if it was left empty.
+     */
     protected function onBeforeWrite(): void
     {
         $this->UKey = trim((string) $this->UKey);
@@ -263,7 +275,7 @@ class Menu extends DataObject
      * Never copy AllItems as flat list (Versioned adds owned has_many
      * relations automatically), the tree is copied in onAfterDuplicate().
      */
-    protected function duplicateRelations($sourceObject, $destinationObject, $relations)
+    protected function duplicateRelations($sourceObject, $destinationObject, $relations): void
     {
         $relations = array_values(array_diff((array) $relations, ['AllItems']));
         if ($relations) {
@@ -436,11 +448,17 @@ class Menu extends DataObject
         return array_values($unique);
     }
 
+    /**
+     * Renders the menu with the default template when the object itself is output in a template.
+     */
     public function forTemplate(): string
     {
         return (string) $this->renderMenu()->getValue();
     }
 
+    /**
+     * Menus are public navigation: everyone may view them unless an extension decides otherwise.
+     */
     public function canView($member = null): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member);
@@ -451,16 +469,25 @@ class Menu extends DataObject
         return true;
     }
 
+    /**
+     * Administrators and members with access to the menu section may edit menus, extensions can change this.
+     */
     public function canEdit($member = null): bool
     {
         return $this->checkManagePermission(__FUNCTION__, $member);
     }
 
+    /**
+     * Administrators and members with access to the menu section may delete menus, extensions can change this.
+     */
     public function canDelete($member = null): bool
     {
         return $this->checkManagePermission(__FUNCTION__, $member);
     }
 
+    /**
+     * Administrators and members with access to the menu section may create menus, extensions can change this.
+     */
     public function canCreate($member = null, $context = []): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member, $context);
@@ -478,6 +505,9 @@ class Menu extends DataObject
         return Permission::checkMember($member, ['ADMIN', 'CMS_ACCESS_' . MenuAdmin::class]);
     }
 
+    /**
+     * Asks the extensions first and falls back to the permission to manage menus.
+     */
     private function checkManagePermission(string $method, Member|int|null $member): bool
     {
         $result = $this->extendedCan($method, $member);
@@ -487,6 +517,9 @@ class Menu extends DataObject
         return static::canManage($member);
     }
 
+    /**
+     * Copies an item with all its nested items into this menu, below the given parent item.
+     */
     private function duplicateItemTree(MenuItem $item, int $parentID): void
     {
         $children = $item->stageChildren(true)->toArray();
@@ -500,6 +533,9 @@ class Menu extends DataObject
         }
     }
 
+    /**
+     * Whether another menu already uses the key.
+     */
     private function ukeyExists(string $ukey): bool
     {
         // Check both stages, a key must stay unique even for unpublished menus.
@@ -513,6 +549,9 @@ class Menu extends DataObject
         });
     }
 
+    /**
+     * Derives an unused key from the name, a number is appended if the key is already taken.
+     */
     private function generateUniqueUKey(string $title): string
     {
         $base = URLSegmentFilter::create()->filter($title);

@@ -126,6 +126,9 @@ class MenuItem extends DataObject
 
     private ?int $levelCache = null;
 
+    /**
+     * Translated labels for the fields, the relations and the summary columns.
+     */
     public function fieldLabels($includerelations = true): array
     {
         $labels = parent::fieldLabels($includerelations);
@@ -141,6 +144,9 @@ class MenuItem extends DataObject
         return $labels;
     }
 
+    /**
+     * Edit form of a single item, sorting and nesting are done in the tree of the menu.
+     */
     public function getCMSFields(): FieldList
     {
         $this->beforeUpdateCMSFields(function (FieldList $fields): void {
@@ -179,6 +185,9 @@ class MenuItem extends DataObject
         return parent::getCMSFields();
     }
 
+    /**
+     * Requires a title and a menu, given directly or through the parent item.
+     */
     public function validate(): ValidationResult
     {
         $result = parent::validate();
@@ -195,6 +204,9 @@ class MenuItem extends DataObject
         return $result;
     }
 
+    /**
+     * Inherits the menu of the parent item, appends new items at the end and normalises the CSS classes.
+     */
     protected function onBeforeWrite(): void
     {
         // Nested items always belong to the menu of their parent.
@@ -339,6 +351,9 @@ class MenuItem extends DataObject
         return (bool) $this->getLinkObject()?->OpenInNew;
     }
 
+    /**
+     * Whether the item has visible nested items, e.g. to render a dropdown.
+     */
     public function getHasChildren(): bool
     {
         return $this->Children()->exists();
@@ -433,24 +448,36 @@ class MenuItem extends DataObject
         return implode(' ', $classes);
     }
 
+    /**
+     * Menu items are public navigation: everyone may view them unless an extension decides otherwise.
+     */
     public function canView($member = null): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member);
         return $result ?? true;
     }
 
+    /**
+     * Members who may manage menus may edit items, extensions can change this.
+     */
     public function canEdit($member = null): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member);
         return $result ?? Menu::canManage($member);
     }
 
+    /**
+     * Members who may manage menus may delete items, extensions can change this.
+     */
     public function canDelete($member = null): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member);
         return $result ?? Menu::canManage($member);
     }
 
+    /**
+     * Members who may manage menus may create items, extensions can change this.
+     */
     public function canCreate($member = null, $context = []): bool
     {
         $result = $this->extendedCan(__FUNCTION__, $member, $context);
@@ -469,6 +496,9 @@ class MenuItem extends DataObject
         return $current instanceof SiteTree && $current->exists() ? $current : null;
     }
 
+    /**
+     * Determines the section state from the linked page, its sub pages and the nested items.
+     */
     private function computeIsSection(): bool
     {
         if ($this->isCurrent()) {

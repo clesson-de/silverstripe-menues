@@ -42,6 +42,9 @@ class MenuTemplateProvider implements TemplateGlobalProvider, Resettable
      */
     private static array $menus = [];
 
+    /**
+     * Registers the globals for the menu, its data and its breadcrumbs under the configured name.
+     */
     public static function get_template_global_variables(): array
     {
         $name = (string) static::config()->get('template_global_name') ?: 'NavigationMenu';
@@ -115,6 +118,9 @@ class MenuTemplateProvider implements TemplateGlobalProvider, Resettable
         return i18n::get_locale();
     }
 
+    /**
+     * Clears the fetched menus, so that no state leaks between requests and tests.
+     */
     public static function reset(): void
     {
         self::$menus = [];

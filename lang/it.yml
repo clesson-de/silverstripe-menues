@@ -1,0 +1,35 @@
+it:
+  Clesson\Silverstripe\Menues\Admins\MenuAdmin:
+    MENUTITLE: 'Menu'
+  Clesson\Silverstripe\Menues\Models\Menu:
+    SINGULARNAME: 'Menu'
+    PLURALNAME: 'Menu'
+    PLURALS:
+      one: 'Un menu'
+      other: '{count} menu'
+    TITLE: 'Nome'
+    UKEY: 'Chiave univoca (UKey)'
+    ITEMS: 'Voci di menu'
+    UKEY_DESCRIPTION: 'Chiave univoca utilizzata nei template, ad es. <code>$NavigationMenu(''{ukey}'')</code>. Caratteri consentiti: lettere, cifre, "-" e "_". Se il campo è vuoto, viene generata dal nome.'
+    SAVE_FIRST: 'Salvare prima il menu per poter aggiungere le voci.'
+    TITLE_REQUIRED: 'Inserire un nome.'
+    UKEY_INVALID: 'La chiave può contenere solo lettere, cifre, "-" e "_" e deve iniziare con una lettera o una cifra.'
+    UKEY_NOT_UNIQUE: 'La chiave "{ukey}" è già utilizzata da un altro menu.'
+    BREADCRUMBS: 'Percorso di navigazione'
+  Clesson\Silverstripe\Menues\Models\MenuItem:
+    SINGULARNAME: 'Voce di menu'
+    PLURALNAME: 'Voci di menu'
+    PLURALS:
+      one: 'Una voce di menu'
+      other: '{count} voci di menu'
+    TITLE: 'Titolo'
+    ALT_TITLE: 'Titolo alternativo'
+    EXTRA_CSS_CLASS: 'Classe CSS aggiuntiva'
+    LINK: 'Link'
+    IMAGE: 'Immagine'
+    CHILDREN_COUNT: 'Sottovoci'
+    ALT_TITLE_DESCRIPTION: 'Utilizzato come attributo title del link (visualizzato come tooltip).'
+    EXTRA_CSS_CLASS_DESCRIPTION: 'Facoltativo, una o più classi CSS separate da spazi.'
+    TITLE_REQUIRED: 'Inserire un titolo.'
+    MENU_REQUIRED: 'Una voce di menu deve appartenere a un menu.'
+    CHILDREN: 'Sottovoci'

@@ -44,7 +44,7 @@ Then run `dev/build?flush=1`.
 - **Breadcrumbs along a menu** – independent of the SiteTree.
 - Templates are overridable in your theme, and you can pass any template name per call.
 - Works with and without **Fluent**: one shared tree, translated texts.
-- English and German translations.
+- CMS texts in English, German, French, Italian, Dutch and Spanish.
 
 ## Why a `has_one` Link instead of extending `Link`?
 
@@ -231,10 +231,17 @@ Menus are queried once per request and key. If you render large menus on every p
 
 ## Running the tests
 
-From the root of a Silverstripe 6 project that requires this module:
+Standalone in the module directory (in-memory SQLite):
 
 ```bash
-vendor/bin/phpunit vendor/clesson-de/silverstripe-menues/tests
+composer install
+vendor/bin/phpunit
+```
+
+Or from the root of a Silverstripe 6 project that requires this module:
+
+```bash
+vendor/bin/phpunit --bootstrap vendor/silverstripe/framework/tests/bootstrap.php vendor/clesson-de/silverstripe-menues/tests
 ```
 
 ## License

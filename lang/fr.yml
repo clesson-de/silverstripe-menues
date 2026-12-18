@@ -1,0 +1,35 @@
+fr:
+  Clesson\Silverstripe\Menues\Admins\MenuAdmin:
+    MENUTITLE: 'Menus'
+  Clesson\Silverstripe\Menues\Models\Menu:
+    SINGULARNAME: 'Menu'
+    PLURALNAME: 'Menus'
+    PLURALS:
+      one: 'Un menu'
+      other: '{count} menus'
+    TITLE: 'Nom'
+    UKEY: 'Clé unique (UKey)'
+    ITEMS: 'Éléments de menu'
+    UKEY_DESCRIPTION: 'Clé unique utilisée dans les templates, p. ex. <code>$NavigationMenu(''{ukey}'')</code>. Caractères autorisés : lettres, chiffres, "-" et "_". Générée à partir du nom si le champ est vide.'
+    SAVE_FIRST: 'Enregistrez d’abord le menu pour pouvoir ajouter des éléments.'
+    TITLE_REQUIRED: 'Veuillez saisir un nom.'
+    UKEY_INVALID: 'La clé ne peut contenir que des lettres, des chiffres, "-" et "_" et doit commencer par une lettre ou un chiffre.'
+    UKEY_NOT_UNIQUE: 'La clé "{ukey}" est déjà utilisée par un autre menu.'
+    BREADCRUMBS: 'Fil d’Ariane'
+  Clesson\Silverstripe\Menues\Models\MenuItem:
+    SINGULARNAME: 'Élément de menu'
+    PLURALNAME: 'Éléments de menu'
+    PLURALS:
+      one: 'Un élément de menu'
+      other: '{count} éléments de menu'
+    TITLE: 'Titre'
+    ALT_TITLE: 'Titre alternatif'
+    EXTRA_CSS_CLASS: 'Classe CSS supplémentaire'
+    LINK: 'Lien'
+    IMAGE: 'Image'
+    CHILDREN_COUNT: 'Sous-éléments'
+    ALT_TITLE_DESCRIPTION: 'Utilisé comme attribut title du lien (affiché en infobulle).'
+    EXTRA_CSS_CLASS_DESCRIPTION: 'Facultatif, une ou plusieurs classes CSS séparées par des espaces.'
+    TITLE_REQUIRED: 'Veuillez saisir un titre.'
+    MENU_REQUIRED: 'Un élément de menu doit appartenir à un menu.'
+    CHILDREN: 'Sous-éléments'
