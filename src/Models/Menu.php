@@ -149,9 +149,9 @@ class Menu extends DataObject
     public function fieldLabels($includerelations = true): array
     {
         $labels = parent::fieldLabels($includerelations);
-        $labels['Title'] = _t(__CLASS__ . '.db_Title', 'Name');
-        $labels['UKey'] = _t(__CLASS__ . '.db_UKey', 'Unique key (UKey)');
-        $labels['Items'] = _t(__CLASS__ . '.has_many_Items', 'Menu items');
+        $labels['Title'] = _t(__CLASS__ . '.TITLE', 'Name');
+        $labels['UKey'] = _t(__CLASS__ . '.UKEY', 'Unique key (UKey)');
+        $labels['Items'] = _t(__CLASS__ . '.ITEMS', 'Menu items');
         $labels['AllItems.Count'] = $labels['Items'];
         return $labels;
     }

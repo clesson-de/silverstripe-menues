@@ -129,12 +129,12 @@ class MenuItem extends DataObject
     public function fieldLabels($includerelations = true): array
     {
         $labels = parent::fieldLabels($includerelations);
-        $labels['Title'] = _t(__CLASS__ . '.db_Title', 'Title');
-        $labels['AltTitle'] = _t(__CLASS__ . '.db_AltTitle', 'Alt title');
-        $labels['ExtraCssClass'] = _t(__CLASS__ . '.db_ExtraCssClass', 'Extra CSS class');
-        $labels['Link'] = _t(__CLASS__ . '.has_one_Link', 'Link');
-        $labels['Image'] = _t(__CLASS__ . '.has_one_Image', 'Image');
-        $labels['Children'] = _t(__CLASS__ . '.has_many_Children', 'Sub items');
+        $labels['Title'] = _t(__CLASS__ . '.TITLE', 'Title');
+        $labels['AltTitle'] = _t(__CLASS__ . '.ALT_TITLE', 'Alt title');
+        $labels['ExtraCssClass'] = _t(__CLASS__ . '.EXTRA_CSS_CLASS', 'Extra CSS class');
+        $labels['Link'] = _t(__CLASS__ . '.LINK', 'Link');
+        $labels['Image'] = _t(__CLASS__ . '.IMAGE', 'Image');
+        $labels['Children'] = _t(__CLASS__ . '.CHILDREN', 'Sub items');
         $labels['ImageThumbnail'] = $labels['Image'];
         $labels['LinkSummary'] = $labels['Link'];
         $labels['Children.Count'] = _t(__CLASS__ . '.CHILDREN_COUNT', 'Sub items');
